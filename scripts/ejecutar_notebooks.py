@@ -27,6 +27,14 @@ RAIZ = Path(__file__).resolve().parents[1]
 CARPETA = RAIZ / "notebooks"
 
 
+def _ocultar_rutas_locales(nb) -> None:
+    """Las salidas guardadas no muestran la carpeta del computador donde se ejecutó."""
+    for celda in nb.cells:
+        for salida in celda.get("outputs", []):
+            if "text" in salida:
+                salida["text"] = salida["text"].replace(str(RAIZ), "/content/aprendizaje-refuerzo-duoc")
+
+
 def ejecutar(ruta: Path, guardar: bool, limite: int) -> tuple[bool, float, str]:
     nb = nbformat.read(ruta, as_version=4)
     cliente = NotebookClient(
@@ -41,6 +49,7 @@ def ejecutar(ruta: Path, guardar: bool, limite: int) -> tuple[bool, float, str]:
     except CellExecutionError as error:
         return False, time.perf_counter() - inicio, str(error).splitlines()[-1][:300]
     if guardar:
+        _ocultar_rutas_locales(nb)
         nbformat.write(nb, ruta)
     return True, time.perf_counter() - inicio, ""
 

@@ -14,7 +14,7 @@ Interfaz (estilo Gymnasium, sin dependencias):
     obs, recompensa, terminado, info = env.step(accion)
 
 OBSERVACIÓN (tupla de 4 enteros) — lo único que ve el agente:
-    0. dia               0..59
+    0. dia               0..59 (la observación terminal, si se llega al día 60 sin cosechar, trae 60)
     1. biomasa_bin       0..9   (biomasa en tramos de 10 t desde 80 t)
     2. o2_sensor         0..4   (oxígeno disuelto; el sensor reporta con 1 día de RETRASO y a veces falla ±1)
     3. tendencia_precio  0=baja, 1=estable, 2=sube (señal de mercado a 3 días, con ruido)

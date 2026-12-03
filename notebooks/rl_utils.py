@@ -162,8 +162,12 @@ def media_movil(x, ventana: int = 20):
 
 
 def curva_con_ic(df, col="retorno", grupo="algoritmo", ventana=20, z=1.96):
-    """Media entre semillas e intervalo de confianza 95% (aprox. normal) por episodio,
-    sobre la media móvil de cada semilla."""
+    """Media entre semillas e intervalo de confianza 95% por episodio, sobre la
+    media móvil de cada semilla.
+
+    Usa z = 1,96 (aproximación normal). Con pocas semillas el intervalo exacto
+    usa el cuantil t de Student con n − 1 grados de libertad (2,262 con n = 10),
+    así que este queda algo más angosto que un 95% real."""
     df = df.copy()
     df["suav"] = df.groupby([grupo, "seed"])[col].transform(
         lambda s: s.rolling(ventana, min_periods=1).mean()
@@ -221,7 +225,7 @@ class Inventario:
       - stock en unidades 0..20, demanda diaria Poisson con media que cambia por día de semana.
     Acciones: pedir 0, 3, 6 o 10 unidades (llegan al día siguiente).
     Recompensa diaria: ventas*precio - pedido*costo - stock*almacenaje - quiebre*penalización.
-    El estado crudo tiene 30*21*15 = 9450 combinaciones -> conviene agregar estados.
+    El estado crudo tiene 31*21*15 = 9765 combinaciones (día 0..30) -> conviene agregar estados.
     """
 
     PEDIDOS = [0, 3, 6, 10]
