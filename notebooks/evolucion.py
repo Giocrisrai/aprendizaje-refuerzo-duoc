@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from grilla import Estado, MAPA_CLASE, INICIO_CLASE, TROFEO, actuar
+from grilla import INICIO_CLASE, MAPA_CLASE, TROFEO, Estado, actuar
 
 
 def _torneo(rng, aptitud: np.ndarray, k: int = 3) -> int:

@@ -55,14 +55,14 @@ class Estado:
         if not (0 <= self.pos[0] < self.alto and 0 <= self.pos[1] < self.ancho):
             raise ValueError(f"posición fuera del mapa: {self.pos}")
 
-    def copia(self) -> "Estado":
+    def copia(self) -> Estado:
         return Estado(self.mapa, self.pos)
 
     def celda(self, pos: tuple[int, int] | None = None) -> str:
         f, c = self.pos if pos is None else pos
         return self.mapa[f][c]
 
-    def mover(self, accion: int) -> "Estado":
+    def mover(self, accion: int) -> Estado:
         f, c = self.pos
         df, dc = _DELTAS[int(accion)]
         nf, nc = f + df, c + dc
