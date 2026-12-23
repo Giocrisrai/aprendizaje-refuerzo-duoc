@@ -103,6 +103,26 @@ uv run jupyter notebook notebooks/
 
 Sin uv, desde la carpeta `notebooks/`: `pip install -r ../requirements.txt`.
 
+**Con Docker:**
+
+Solo necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows, macOS
+o Linux) y esta carpeta en tu computador. No hay que instalar Python.
+
+```bash
+docker compose up --build
+```
+
+Abre en el navegador el enlace que empieza con `http://127.0.0.1:8888/lab?token=` que aparece en
+la terminal. Lo que guardes queda en tu carpeta. Para terminar, Ctrl+C. Para las pruebas:
+
+```bash
+docker compose run --rm curso pytest
+```
+
+Si el puerto 8888 está ocupado, define `PUERTO=8889` antes del comando (en PowerShell,
+`$env:PUERTO=8889`) y cambia también el número en el enlace. JupyterLab solo acepta conexiones de tu computador y pide
+el token: no lo desactives.
+
 ## Pruebas y verificación
 
 ```bash
