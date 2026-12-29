@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Explainer video</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111a2e; --line:#24304a; --text:#e6ebf5; --dim:#9aa7c0; --accent:#38bdf8; --bad:#f87171; --good:#4ade80; --warm:#f59e0b; }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .scene { position:absolute; inset:0; padding:100px 130px 170px; display:flex; flex-direction:column; justify-content:center; gap:44px; opacity:0; }
+  h1 { font-size:124px; letter-spacing:-.03em; line-height:1.05; text-wrap:balance; }
+  h2 { font-size:64px; letter-spacing:-.02em; line-height:1.15; text-wrap:balance; }
+  .lead { font-size:44px; line-height:1.4; color:var(--dim); max-width:1500px; white-space:pre-line; text-wrap:balance; }
+  .caption { position:absolute; left:130px; right:130px; bottom:70px; font-size:34px; line-height:1.35; color:var(--dim); text-wrap:pretty; }
+  .mono { font-family:"JetBrains Mono",ui-monospace,Menlo,monospace; }
+  .flow { display:flex; align-items:stretch; gap:20px; }
+  .flow > div { flex:1; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:36px 28px; }
+  .flow b { display:block; font-size:34px; margin-bottom:14px; } .flow span { font-size:27px; line-height:1.4; color:var(--dim); }
+  .flow i { align-self:center; font-style:normal; font-size:40px; color:var(--accent); }
+  .rows { display:grid; gap:18px; }
+  .rows > div { display:grid; grid-template-columns:260px 1fr; align-items:center; gap:28px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 32px; font-size:34px; }
+  .rows b { color:var(--accent); }
+  .term { background:#070c17; border:1px solid var(--line); border-radius:18px; padding:36px 40px; font:26px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .term .cmd { color:#fff; } .term .cmd::before { content:"$ "; color:var(--accent); } .term .out { color:#c3cde0; }
+  .play { display:grid; grid-template-columns:600px 1fr; gap:80px; align-items:center; } .play h3 { font-size:52px; } .play p { font-size:36px; line-height:1.4; min-height:100px; margin:10px 0 26px; }
+  .cols { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:32px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px 30px; }
+  .card h3 { font-size:36px; } .card small { display:block; font-size:27px; color:var(--dim); margin:4px 0 18px; }
+  .card div { display:flex; justify-content:space-between; font-size:30px; line-height:54px; } .card div span { color:var(--dim); }
+  .card .status { font-size:32px; line-height:48px; font-weight:600; }
+  svg { display:block; width:100%; height:auto; } svg text { font-family:inherit; fill:var(--dim); }
+  .yes { color:var(--good); } .no { color:var(--bad); }
+  #bar { position:absolute; left:0; bottom:0; height:8px; background:var(--accent); }
+</style></head><body><div id="stage"></div><div id="bar"></div>
+<script>
+// Every frame is a pure function of time: seek(t) draws second t, so rendering is repeatable.
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const put = (parent, tag, attrs = {}, text) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; parent.append(n); return n; };
+const svg = (parent, w, h) => put(parent, 'svg', { viewBox: `0 0 ${w} ${h}` });
+const num = v => String(Math.round(v)).replace('-', '−'), COLORS = ['#38bdf8', '#f59e0b'];
+let scenes = [], total = 0;
+
+// Each drawing receives add(node, at, parent) for entrances and frame(fn, until) for animations: fn(t) draws second t of the scene.
+const draw = {
+  lead: (s, { add }) => add(el('p', 'lead', s.lead), .5),
+  flow: (s, { add, root }) => { const f = el('div', 'flow'); root.append(f);
+    s.flow.forEach(([b, t], i) => { if (i) add(el('i', '', '→'), .5 + i * .9, f); const d = el('div'); d.append(el('b', '', b), el('span', '', t)); add(d, .6 + i * .9, f); }); },
+  rows: (s, { add, root }) => { const r = el('div', 'rows'); root.append(r);
+    s.rows.forEach(([b, t], i) => { const d = el('div'); d.append(el('b', '', b), el('span', '', t)); add(d, .6 + i * 1.1, r); }); },
+  terminal: (s, { add, steps }) => { const t = add(el('div', 'term'), .3); let at = 1;
+    for (const { cmd, lines } of s.terminal) {
+      const c = el('div', 'cmd', cmd); t.append(c); steps.push({ node: c, at, typed: cmd }); at += cmd.length / 32 + .5;
+      for (const line of lines) { const o = el('div', 'out', line || ' '); t.append(o); steps.push({ node: o, at, cut: true }); at += .3; }
+      at += .9; } },
+  hero: ({ hero }, { add, frame }) => {
+    const box = add(el('div', 'play'), .3), C = 200, g = svg(box, 600, 600), side = el('div'); box.append(side);
+    const tiles = hero.map.map((row, r) => row.map((kind, c) => { const tile = put(g, 'rect', { x: c * C + 5, y: r * C + 5, width: C - 10, height: C - 10, rx: 16, stroke: '#24304a', 'stroke-width': 2 });
+      if (kind) put(g, 'text', { x: c * C + 100, y: r * C + 105, 'font-size': 104, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, kind === 'goal' ? '🏆' : '🧟'); return tile; }));
+    const route = put(g, 'polyline', { points: hero.best.map(([r, c]) => `${c * C + 100},${r * C + 100}`).join(' '), fill: 'none', stroke: '#4ade80', 'stroke-width': 12, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': 1 });
+    const me = put(g, 'text', { 'font-size': 96, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, '🙃');
+    const title = side.appendChild(el('h3')), note = side.appendChild(el('p')), wins = svg(side, 960, 300);
+    const dots = hero.returns.map((_, i) => put(wins, 'rect', { x: i % 16 * 60, y: Math.floor(i / 16) * 60, width: 50, height: 50, rx: 8 }));
+    const STEP = .26, REST = .8; let at = 1.3;
+    const plays = hero.episodes.map(e => { const p = { ...e, from: at, to: at + (e.path.length - 1) * STEP }; at = p.to + REST; return p; });
+    frame(t => {
+      const done = t >= at, i = Math.max(0, plays.findLastIndex(p => t >= p.from)), p = plays[i], over = t >= p.to, path = done ? hero.best : p.path;
+      const walk = done ? Math.min(path.length - 1, Math.max(0, (t - at - .3) / .4)) : Math.min(path.length - 1, Math.max(0, (t - p.from) / STEP)), k = Math.floor(walk), next = path[Math.min(k + 1, path.length - 1)];
+      const pos = path[k].map((v, d) => v + (next[d] - v) * ease((walk - k) * 1.4)); me.setAttribute('x', pos[1] * C + 100); me.setAttribute('y', pos[0] * C + 105);
+      const values = over ? p.values : i ? plays[i - 1].values : p.values.map(r => r.map(() => 0));
+      tiles.forEach((row, r) => row.forEach((tile, c) => tile.setAttribute('fill', `color-mix(in srgb, #4ade80 ${Math.max(0, values[r][c]) / 1000 * 42}%, #111a2e)`)));
+      me.setAttribute('opacity', done && walk === path.length - 1 ? 0 : 1); route.setAttribute('stroke-dashoffset', done ? 1 - walk / (path.length - 1) : 1);
+      const won = hero.returns[p.n - 1] > 0, played = over ? p.n : i ? plays[i - 1].n : 0;
+      title.textContent = done ? 'After 80 practice games' : `Practice game ${p.n}`;
+      note.textContent = done ? `It takes the shortest safe route: ${hero.score} points` : !over ? 'Playing…' : won ? 'Trophy! +1000' : hero.map[p.path.at(-1)[0]][p.path.at(-1)[1]] === 'zombie' ? 'Caught by a zombie: −100' : 'Out of time';
+      note.style.color = done || (over && won) ? 'var(--good)' : over ? 'var(--bad)' : 'var(--dim)';
+      dots.forEach((d, j) => d.setAttribute('fill', j >= (done ? 80 : played) ? '#1a2540' : hero.returns[j] > 0 ? '#4ade80' : '#f87171'));
+    }, at + 2);
+  },
+  cliff: ({ cliff }, { add, root, frame }) => { const cols = el('div', 'cols'); root.append(cols);
+    cliff.agents.forEach((a, n) => { const card = add(el('div', 'card'), .5 + n * .3, cols), color = COLORS[n], C = 60; card.append(el('h3', '', a.name), el('small', '', n ? 'keeps away from the edge' : 'walks right along the edge'));
+      const g = svg(card, 720, 240); for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) put(g, 'rect', { x: c * C + 2, y: r * C + 2, width: C - 4, height: C - 4, rx: 6, fill: r === 3 && c > 0 && c < 11 ? '#5b2330' : '#1a2540' });
+      put(g, 'text', { x: 360, y: 212, 'font-size': 28, 'text-anchor': 'middle', style: 'fill:#fca5a5' }, 'cliff: −100');
+      put(g, 'text', { x: 690, y: 212, 'font-size': 36, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, '🏁');
+      const line = put(g, 'polyline', { fill: 'none', stroke: color, 'stroke-width': 8, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), dot = put(g, 'circle', { r: 17, fill: color, stroke: '#0b1220', 'stroke-width': 4 });
+      frame(t => { const walk = Math.min(a.path.length - 1, Math.max(0, (t - 2) / .28)), k = Math.floor(walk), q = a.path[Math.min(k + 1, a.path.length - 1)], xy = ([r, c]) => [c * C + 30, r * C + 30], A = xy(a.path[k]), B = xy(q), now = A.map((v, d) => v + (B[d] - v) * (walk - k));
+        dot.setAttribute('cx', now[0]); dot.setAttribute('cy', now[1]); line.setAttribute('points', [...a.path.slice(0, k + 1).map(xy), now].map(v => v.join()).join(' ')); }, 7);
+      [['Score while practising', num(a.training), 7.4], ['Score in the final exam', num(a.exam), 9.4], ['Exams that reach the goal', `${a.arrived} of ${a.total}`, 11.4]].forEach(([b, v, at], i) => { const d = el('div'); if (!i) d.style.marginTop = '18px'; d.append(el('span', '', b), el('b', '', v)); add(d, at, card); }); }); },
+  curves: ({ curves }, { add, frame }) => { const g = svg(add(el('div'), .3), 1660, 612), X = i => 110 + i * curves.every / 500 * 1330, Y = v => 520 - (Math.max(-150, v) + 150) / 150 * 480;
+    [-150, -100, -50, 0].forEach(v => { put(g, 'line', { x1: 110, x2: 1440, y1: Y(v), y2: Y(v), stroke: '#24304a', 'stroke-width': 2 }); put(g, 'text', { x: 92, y: Y(v) + 9, 'font-size': 27, 'text-anchor': 'end' }, num(v)); });
+    [0, 100, 200, 300, 400, 500].forEach(v => put(g, 'text', { x: X(v / curves.every), y: 562, 'font-size': 27, 'text-anchor': 'middle' }, v)); put(g, 'text', { x: 775, y: 597, 'font-size': 27, 'text-anchor': 'middle' }, 'practice games'); put(g, 'text', { x: 110, y: 22, 'font-size': 27 }, 'score per game (scale cut at −150)');
+    const window_ = put(put(g, 'clipPath', { id: 'grow' }), 'rect', { x: 110, y: 0, height: 522, width: 0 }), inside = put(g, 'g', { 'clip-path': 'url(#grow)' }), names = [];
+    curves.series.forEach((s, n) => { put(inside, 'polygon', { points: [...s.low.map((v, i) => [X(i), Y(v)]), ...s.high.map((v, i) => [X(i), Y(v)]).reverse()].join(' '), fill: COLORS[n], opacity: .22 });
+      put(inside, 'polyline', { points: s.mean.map((v, i) => [X(i), Y(v)]).join(' '), fill: 'none', stroke: COLORS[n], 'stroke-width': 5, 'stroke-linejoin': 'round' });
+      names.push(put(g, 'circle', { cx: 1466, cy: Y(s.mean.at(-1)), r: 9, fill: COLORS[n] }), put(g, 'text', { x: 1488, y: Y(s.mean.at(-1)) + 11, 'font-size': 32, 'font-weight': 600, style: 'fill:var(--text)' }, s.name)); });
+    frame(t => { const p = Math.min(1, Math.max(0, (t - 1.2) / 5)); window_.setAttribute('width', p * 1330); names.forEach(n => n.setAttribute('opacity', p === 1 ? 1 : 0)); }, 6.2); },
+  poles: ({ poles }, { add, root, frame }) => { const cols = el('div', 'cols'); root.append(cols);
+    poles.players.forEach((p, n) => { const card = add(el('div', 'card'), .4 + n * .2, cols), g = (card.append(el('h3', '', p.name), el('small', '', p.training)), svg(card, 480, 330));
+      put(g, 'line', { x1: 0, x2: 480, y1: 292, y2: 292, stroke: '#3a4a6b', 'stroke-width': 4 }); const cart = put(g, 'g'); put(cart, 'rect', { x: -44, y: 244, width: 88, height: 46, rx: 8, fill: '#9aa7c0' });
+      const pole = put(cart, 'rect', { x: -7, y: 34, width: 14, height: 216, rx: 7 }); put(cart, 'circle', { cy: 248, r: 9, fill: '#0b1220' });
+      const status = card.appendChild(el('p', 'status')), last = p.frames.length - 1;
+      frame(t => { const k = Math.min(last, Math.max(0, Math.floor((t - 1.6) * 50))), [x, angle] = p.frames[k], fell = k === last && last < 500; cart.setAttribute('transform', `translate(${240 + x / 2.4 * 190})`); pole.setAttribute('transform', `rotate(${angle * 180 / Math.PI} 0 248)`); pole.setAttribute('fill', fell ? '#f87171' : '#38bdf8');
+        status.textContent = fell ? `✕ Lost at step ${last}` : k === last ? `✓ Still up at step ${last}, the limit` : `Balancing: step ${k}`; status.style.color = fell ? 'var(--bad)' : k === last ? 'var(--good)' : 'var(--dim)'; }, 1.6 + last / 50);
+      const d = el('div'); d.append(el('span', '', 'Average of 20 games'), el('b', '', `${Math.round(p.score)} steps`)); add(d, 12.4, card); }); },
+  seeds: ({ seeds }, { add, root, frame }) => { const cols = el('div', 'cols'); root.append(cols);
+    seeds.runs.forEach((r, n) => { const card = add(el('div', 'card'), .4 + n * .2, cols); card.append(el('h3', '', `Run ${n + 1}`), el('small', '', `${r.games} practice games`)); const g = svg(card, 480, 330), Y = v => 280 - v / 500 * 250, X = i => 60 + i / (r.smooth.length - 1) * 410;
+      [0, 250, 500].forEach(v => { put(g, 'line', { x1: 60, x2: 470, y1: Y(v), y2: Y(v), stroke: '#24304a', 'stroke-width': 2 }); put(g, 'text', { x: 50, y: Y(v) + 9, 'font-size': 24, 'text-anchor': 'end' }, v); }); put(g, 'text', { x: 265, y: 320, 'font-size': 24, 'text-anchor': 'middle' }, 'steps balanced, as it practises');
+      const line = put(g, 'polyline', { fill: 'none', stroke: '#38bdf8', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+      frame(t => { const k = Math.round(r.smooth.length * Math.min(1, Math.max(0, (t - 1.2) / 4))); line.setAttribute('points', r.smooth.slice(0, k).map((v, i) => [X(i), Y(v)]).join(' ')); }, 5.2);
+      [['Best version', r.best, 5.8], ['Last version', r.last, 7]].forEach(([b, v, at]) => { const d = el('div'); d.append(el('span', '', b), el('b', '', `${Math.round(v)} steps`)); add(d, at, card); }); }); },
+};
+
+function build(data) {
+  let start = 0;
+  scenes = data.map(s => {
+    const root = el('section', 'scene'), steps = [];
+    const add = (node, at, parent = root) => { parent.append(node); steps.push({ node, at }); return node; };
+    const frame = (draw, at) => steps.push({ at, frame: draw });
+    add(el(s.kind === 'title' ? 'h1' : 'h2', '', s.title), 0);
+    for (const key in draw) if (s[key]) draw[key](s, { add, frame, root, steps });
+    if (s.caption) add(el('p', 'caption', s.caption), .9);
+    document.getElementById('stage').append(root);
+    const scene = { root, steps, start, end: start + s.seconds }; start = scene.end; return scene;
+  });
+  total = start; return total;
+}
+function seek(t) {
+  for (const s of scenes) {
+    const local = t - s.start, left = s.end - t, visible = local >= 0 && left > 0;
+    s.root.style.opacity = visible ? Math.min(ease(local / .45), ease(left / .35)) : 0;
+    if (!visible) continue;
+    for (const { node, at, typed, cut, frame } of s.steps) {
+      const p = local - at;
+      if (frame) frame(local);
+      else if (typed) { node.style.visibility = p < 0 ? 'hidden' : ''; node.textContent = p < 0 ? typed : typed.slice(0, Math.ceil(p * 32)) || ' '; }
+      else if (cut) node.style.visibility = p < 0 ? 'hidden' : '';
+      else { node.style.opacity = ease(p / .6); node.style.transform = p < .6 ? `translateY(${(1 - ease(p / .6)) * 26}px)` : ''; }
+    }
+  }
+  document.getElementById('bar').style.width = `${t / total * 100}%`;
+}
+// Problems that would publish a broken video: overflow, clipped text or changes with no time to be read.
+function review() {
+  return scenes.flatMap((s, i) => { seek(s.end - .5);
+    const cap = s.root.querySelector('.caption')?.getBoundingClientRect().top ?? 1080, name = `escena ${i + 1}: `;
+    return [...s.root.children].filter(n => { const r = n.getBoundingClientRect(); return r.top < 20 || r.right > 1900 || (!n.matches('.caption') && r.bottom > cap - 10); }).map(n => name + (n.className || n.tagName))
+      .concat([...s.root.querySelectorAll('*')].filter(n => !n.closest('svg') && n.scrollWidth > n.clientWidth + 1 && n.clientWidth).map(n => name + 'texto cortado: ' + n.textContent.slice(0, 40)))
+      .concat(s.steps.some(x => x.at + (x.typed?.length ?? 0) / 32 + 1.5 > s.end - s.start) ? [name + 'dura muy poco'] : []); });
+}
+</script></body></html>

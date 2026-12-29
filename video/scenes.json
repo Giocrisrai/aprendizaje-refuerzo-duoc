@@ -1,0 +1,97 @@
+{
+  "scenes": [
+    {
+      "kind": "title",
+      "seconds": 5,
+      "title": "Watch agents learn by trial and error",
+      "lead": "Reinforcement learning, explained with real training runs from a university course."
+    },
+    {
+      "seconds": 22,
+      "title": "80 games to find the trophy",
+      "from": "hero",
+      "caption": "Nobody shows the hero the map. Greener squares promise more points. One move in five is random, so it still loses some practice games."
+    },
+    {
+      "seconds": 17,
+      "title": "Two good agents, two different habits",
+      "from": "cliff",
+      "caption": "Each step costs 1 point. The exam has no random moves. Scores are the median of 10 separate trainings."
+    },
+    {
+      "seconds": 11,
+      "title": "The better learner looks worse in practice",
+      "from": "curves",
+      "caption": "Average of 10 trainings with its 95% confidence band. Random moves push Q-learning off the cliff more often, yet it scores higher in the exam."
+    },
+    {
+      "seconds": 17,
+      "title": "Balancing a pole, with a table and with a network",
+      "from": "poles",
+      "caption": "All three start from the same position. The network is the best version of three training runs."
+    },
+    {
+      "seconds": 13,
+      "title": "Never trust a single run",
+      "from": "seeds",
+      "caption": "Same code, three different random seeds. The course teaches students to repeat the training and report how much results vary."
+    },
+    {
+      "seconds": 10,
+      "title": "14 notebooks, step by step",
+      "rows": [
+        [
+          "Tables",
+          "Q-learning, how to measure learning, and a salmon farming challenge"
+        ],
+        [
+          "Evolution",
+          "Genetic algorithms, genetic programming and neuroevolution"
+        ],
+        [
+          "Classic games",
+          "Frozen Lake, Taxi and CartPole"
+        ],
+        [
+          "Networks",
+          "Linear approximation, DQN and REINFORCE, written in NumPy"
+        ]
+      ]
+    },
+    {
+      "seconds": 9,
+      "title": "Checked on every change",
+      "terminal": [
+        {
+          "cmd": "uv run pytest -q | tail -n 1",
+          "expect": " passed"
+        }
+      ],
+      "caption": "GitHub also runs all 14 notebooks from start to finish and tests the Docker image."
+    },
+    {
+      "seconds": 9,
+      "title": "Open it your way",
+      "rows": [
+        [
+          "Google Colab",
+          "One click per notebook, with nothing to install"
+        ],
+        [
+          "With uv",
+          "uv sync, then uv run jupyter notebook notebooks/"
+        ],
+        [
+          "With Docker",
+          "docker compose up --build"
+        ]
+      ]
+    },
+    {
+      "kind": "title",
+      "seconds": 6,
+      "title": "Try it yourself",
+      "lead": "github.com/Giocrisrai/aprendizaje-refuerzo-duoc\nGiocrisrai Godoy, professor at Duoc UC and AI Engineer"
+    }
+  ]
+}

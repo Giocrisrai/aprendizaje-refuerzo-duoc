@@ -1,6 +1,8 @@
 # Aprendizaje por Refuerzo: métricas, técnicas y desafío
 
 > **English summary.** Reinforcement learning course material at Duoc UC (Puerto Montt): notebooks, modules and data that run in Colab. Unit A covers tabular Q-learning, evaluation metrics and a group challenge; Unit B covers evolutionary search (genetic algorithms, genetic programming, neuroevolution); Unit C covers function approximation (semi-gradient TD with tile coding, a NumPy DQN, and REINFORCE with a baseline). Everything runs on CPU with numpy and Gymnasium. Notebooks and text are licensed CC BY-NC-SA 4.0; the `.py` code is MIT. The rest of this document is in Spanish.
+>
+> **[Watch the explainer video](https://giocrisrai.github.io/aprendizaje-refuerzo-duoc/)** (2 minutes, in English, no sound): agents that learn to find a trophy, avoid a cliff and balance a pole, trained with the code in this repository.
 
 **Machine Learning · Duoc UC, Escuela de Informática y Telecomunicaciones (Puerto Montt)**
 Material del profesor Giocrisrai Godoy Bonillo.
@@ -189,6 +191,7 @@ notebooks/
 data/                              corridas ya hechas de Cliff Walking, inventario y operador
 scripts/ejecutar_notebooks.py      ejecuta los notebooks y avisa si una celda falla
 tests/                             pytest. No entrena el desafío
+video/                             genera el video explicativo (en inglés) con entrenamientos reales
 .github/workflows/verificar.yml    ruff, pytest y los 14 notebooks en cada cambio
 ```
 
